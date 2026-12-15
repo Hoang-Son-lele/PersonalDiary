@@ -109,6 +109,7 @@ export default function Account({ register }) {
                 icon={UserRound}
                 minLength={2}
                 maxLength={100}
+                placeholder="Enter your full name"
               />
               <Field
                 name="username"
@@ -116,6 +117,7 @@ export default function Account({ register }) {
                 icon={AtSign}
                 minLength={3}
                 maxLength={30}
+                placeholder="Choose a username"
               />
             </>
           )}
@@ -124,7 +126,7 @@ export default function Account({ register }) {
             label="Email"
             icon={Mail}
             type="email"
-            placeholder="ban@example.com"
+            placeholder="you@example.com"
             autoComplete="email"
           />
           <Field
@@ -133,7 +135,9 @@ export default function Account({ register }) {
             icon={LockKeyhole}
             type="password"
             minLength={register ? 8 : 1}
-            placeholder={register ? "Ít nhất 8 ký tự" : "Nhập mật khẩu"}
+            placeholder={
+              register ? "At least 8 characters" : "Enter your password"
+            }
             autoComplete={register ? "new-password" : "current-password"}
           />
           {register && (
@@ -142,6 +146,7 @@ export default function Account({ register }) {
               label="Xác nhận mật khẩu"
               icon={LockKeyhole}
               type="password"
+              placeholder="Re-enter your password"
               autoComplete="new-password"
             />
           )}
