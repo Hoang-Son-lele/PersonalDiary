@@ -1,5 +1,7 @@
 const Diary = require("../models/diaryModel");
 const Comment = require("../models/commentModel");
+const { prepareCover } = require("./diaryCoverService");
+const createError = require("../utils/createError");
 
 
 // Kiểm tra bài nhật ký và quyền sở hữu
@@ -7,15 +9,11 @@ const checkDiaryOwner = async (diaryId, userId) => {
     const diary = await Diary.findById(diaryId);
 
     if (!diary) {
-        const error = new Error("Diary not found");
-        error.statusCode = 404;
-        throw error;
+        throw createError("Diary not found", 404);
     }
 
     if (diary.userId.toString() !== userId.toString()) {
-        const error = new Error("Permission denied");
-        error.statusCode = 403;
-        throw error;
+        throw createError("Permission denied", 403);
     }
 
     return diary;
@@ -40,7 +38,7 @@ const getMyDiaries = async (userId, query) => {
 
 
 // 2. Tạo nhật ký
-const createDiary = async (userId, data) => {
+const createDiary = async (userId, data, file) => {
     const {
         title,
         content,
@@ -49,13 +47,16 @@ const createDiary = async (userId, data) => {
         isPublic
     } = data;
 
+    const coverFields = file ? await prepareCover(file) : {};
+
     const diary = await Diary.create({
         userId,
         title,
         content,
         mood,
         diaryDate,
-        isPublic
+        isPublic,
+        ...coverFields
     });
 
     return diary;
@@ -63,13 +64,21 @@ const createDiary = async (userId, data) => {
 
 
 // 3. Cập nhật nhật ký
-const updateDiary = async (diaryId, userId, data) => {
+const updateDiary = async (diaryId, userId, data, file) => {
     const diary = await checkDiaryOwner(diaryId, userId);
 
     diary.title = data.title;
     diary.content = data.content;
     diary.mood = data.mood;
     diary.diaryDate = data.diaryDate;
+
+    if (file) {
+        Object.assign(diary, await prepareCover(file));
+    } else if (data.removeCover) {
+        diary.hasCover = false;
+        diary.cover = undefined;
+        diary.thumbnail = undefined;
+    }
 
     await diary.save();
 
