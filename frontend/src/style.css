@@ -1,0 +1,405 @@
+.moods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.moods legend {
+  margin-bottom: 8px;
+}
+.moods label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 8px 2px;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.moods span {
+  font-size: 22px;
+}
+.moods input {
+  position: absolute;
+  opacity: 0;
+}
+.moods label:has(:checked) {
+  background: #e4f2eb;
+  border-color: var(--green);
+}
+.moods label:focus-within {
+  outline: 2px solid var(--green);
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  font:
+    15px/1.6 "Be Vietnam Pro",
+    sans-serif;
+  color: #193f35;
+  background: #faf9f3;
+  --green: #23604d;
+  --line: #dadfd6;
+}
+h1,
+h2,
+.brand {
+  font:
+    600 2.5rem/1.26 Lora,
+    serif;
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 1.5rem;
+}
+p,
+small,
+center {
+  color: #66736c;
+}
+a,
+button {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  font-weight: 600;
+}
+a:hover,
+button:hover {
+  color: #ac592d;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+svg:not(.landscape) {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+  flex: none;
+}
+.brand,
+.primary,
+.explore,
+small,
+header,
+nav,
+footer,
+.tools,
+.input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  font-size: 32px;
+  color: #154c3a;
+  width: fit-content;
+}
+.brand svg:not(.landscape) {
+  width: 38px;
+  height: 38px;
+}
+.account {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  min-height: 100svh;
+  background: #fffef9;
+}
+aside {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 5.8vh 0 0 5.4vw;
+}
+.landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.quote {
+  position: absolute;
+  top: 16%;
+}
+.quote h1 {
+  font-size: min(4.25vw, 7vh);
+  line-height: 1.2;
+}
+em {
+  font-weight: 500;
+  color: #346455;
+}
+.quote p {
+  color: #385b50;
+  font-size: 1.08vw;
+  margin-top: 20px;
+}
+.account section {
+  display: grid;
+  place-items: center;
+  padding: 105px 8% 78px;
+  position: relative;
+}
+.explore {
+  position: absolute;
+  right: 10%;
+  top: 6vh;
+  font-size: 14px;
+  gap: 8px;
+}
+form:not(.input) {
+  display: grid;
+  gap: 20px;
+}
+.account form {
+  width: min(100%, 404px);
+}
+.account h2 {
+  font-size: clamp(30px, 3vw, 40px);
+}
+.account form p {
+  margin: -9px 0 13px;
+}
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.input,
+textarea,
+select,
+.paper > input {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  width: 100%;
+  min-width: 0;
+}
+.input svg {
+  color: #788a80;
+}
+.input input {
+  outline: none;
+  min-width: 0;
+  flex: 1;
+}
+.input:focus-within,
+textarea:focus,
+.paper > input:focus {
+  outline: 2px solid #83aa91;
+}
+::placeholder {
+  color: #8a928d;
+}
+.primary {
+  background: var(--green);
+  color: white;
+  border-radius: 12px;
+  padding: 12px 20px;
+  justify-content: center;
+}
+.primary:hover {
+  background: #164734;
+  color: white;
+}
+.account .primary {
+  margin-top: 8px;
+  padding: 16px;
+}
+center {
+  margin-top: 10px;
+  font-size: 14px;
+}
+center a {
+  border-bottom: 1px solid;
+}
+[role="alert"] {
+  color: #ad422b;
+}
+small:empty {
+  display: none;
+}
+header {
+  padding: 18px 6%;
+  gap: 28px;
+  background: #fffef9;
+  border-bottom: 1px solid var(--line);
+}
+nav {
+  margin-left: auto;
+  gap: 24px;
+}
+.wrap {
+  width: min(1120px, 92%);
+  margin: 44px auto;
+}
+.banner {
+  background: #e1ebde;
+  padding: 38px;
+  border-radius: 20px;
+}
+.banner p {
+  margin: 8px 0 0;
+}
+.tools {
+  margin: 28px 0;
+  justify-content: space-between;
+}
+.tools form {
+  max-width: 440px;
+}
+select {
+  width: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 20px;
+}
+.grid a,
+.paper {
+  background: #fffef9;
+  overflow-wrap: anywhere;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font-weight: 400;
+}
+.grid a:hover {
+  border-color: var(--green);
+}
+.grid h2,
+.grid p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  margin-top: 14px;
+}
+.grid p {
+  -webkit-line-clamp: 3;
+  height: 4.8em;
+}
+footer {
+  justify-content: center;
+  margin: 24px 0;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.paper {
+  max-width: 800px;
+  margin: auto;
+  padding: clamp(20px, 4vw, 60px);
+}
+.paper p {
+  white-space: pre-wrap;
+  color: #334a42;
+  line-height: 1.9;
+}
+.paper h1,
+.paper h2 {
+  margin: 18px 0;
+}
+.paper section,
+.comment {
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+  padding-top: 18px;
+}
+textarea {
+  resize: vertical;
+  line-height: 1.9;
+}
+.paper section button {
+  justify-self: start;
+}
+@media (max-aspect-ratio: 1/1) or (max-width: 800px) {
+  .account {
+    display: block;
+  }
+  aside {
+    height: 30svh;
+    min-height: 185px;
+    padding: 20px;
+  }
+  .landscape {
+    width: 100%;
+    height: 180%;
+    top: -56%;
+  }
+  .quote {
+    display: none;
+  }
+  .account section {
+    padding: 40px 7%;
+  }
+  .explore {
+    top: auto;
+    bottom: calc(100% + max(185px, 30svh) - 55px);
+    right: 18px;
+    background: #fffef9dd;
+    padding: 6px 10px;
+    border-radius: 22px;
+    font-size: 12px;
+  }
+  header {
+    gap: 14px;
+    padding: 14px 4%;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  nav {
+    gap: 12px;
+  }
+  header .primary {
+    padding: 8px 10px;
+  }
+  .banner {
+    padding: 24px;
+  }
+  h1 {
+    font-size: 2rem;
+  }
+  .wrap {
+    margin-top: 24px;
+  }
+}
+@media (min-aspect-ratio: 17/10) and (min-width: 801px) {
+  .landscape {
+    height: max(108%, 55vw);
+    top: 0;
+  }
+  .quote {
+    top: 15%;
+  }
+  .quote p {
+    font-size: 14px;
+  }
+}

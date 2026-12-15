@@ -1,0 +1,70 @@
+.cover-full,
+.cover-thumbnail,
+.cover-picker img {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+
+.cover-thumbnail {
+  aspect-ratio: 16 / 9;
+  max-height: 260px;
+  object-fit: cover;
+  margin-bottom: 16px;
+}
+
+.cover-full {
+  max-height: 75vh;
+  object-fit: contain;
+  background: #f3f5ef;
+}
+
+.cover-picker {
+  border: 1px dashed #adc6b7;
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: #f5f8f2;
+}
+
+.cover-picker img {
+  max-height: 260px;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+
+.cover-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cover-controls button {
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.cover-controls button + button {
+  color: #984731;
+}
+
+.paper.editor {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.editor input[name="title"] {
+  font:
+    600 clamp(20px, 3vw, 27px) Lora,
+    serif;
+}
+
+.editor textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.editor footer {
+  margin: 0;
+  justify-content: flex-end;
+}
