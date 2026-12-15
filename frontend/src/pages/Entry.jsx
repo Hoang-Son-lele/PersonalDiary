@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle, Lock } from "lucide-react";
+import { AlertCircle, ArrowLeft, Lock } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useFeedback } from "../contexts/FeedbackContext";
 import { useAction, useRequest } from "../hooks/useRequest";
@@ -9,6 +9,7 @@ import { comments, diaries } from "../services/api";
 import DiaryCover from "../components/DiaryCover/DiaryCover";
 import Editor from "./Editor";
 import { date } from "./Collection";
+// Khu vực hiển thị, thêm và xóa bình luận của bài viết
 function Comments({ id, owner }) {
   const { user } = useAuth();
   const { notify, confirm } = useFeedback();
@@ -28,7 +29,7 @@ function Comments({ id, owner }) {
   }
   return (
     <section>
-      <h2>Bình luận</h2>
+      <h2>Bình luận{data ? ` (${data.length})` : ""}</h2>
       {user ? (
         <form onSubmit={submit} noValidate>
           <textarea
@@ -47,6 +48,11 @@ function Comments({ id, owner }) {
         <Link to="/login">Đăng nhập để bình luận</Link>
       )}
       <small role="alert">{error || action.error}</small>
+      {data && data.length === 0 && !error && (
+        <p className="comment-empty">
+          Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ!
+        </p>
+      )}
       {data?.map((c) => (
         <div className="comment" key={c._id}>
           <strong>{c.userId?.fullName}</strong> · {date(c.createdAt)}
@@ -78,6 +84,7 @@ function Comments({ id, owner }) {
     </section>
   );
 }
+// Trang chi tiết bài viết: xem nội dung, sửa/xóa/đổi quyền hiển thị và bình luận
 export default function Entry({ id }) {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -88,6 +95,7 @@ export default function Entry({ id }) {
   );
   const [editing, setEditing] = useState(false);
   const action = useAction();
+  // Hiển thị trạng thái tải hoặc thẻ lỗi truy cập (403 / 404 / lỗi mạng)
   if (!data) {
     if (!error) return <p role="status">Đang tải…</p>;
     return (
@@ -123,6 +131,10 @@ export default function Entry({ id }) {
     );
   }
   const owner = user && user._id === data.userId?._id;
+  const edited =
+    data.updatedAt &&
+    data.createdAt &&
+    new Date(data.updatedAt) - new Date(data.createdAt) > 1000;
   if (editing)
     return (
       <Editor
@@ -135,15 +147,30 @@ export default function Entry({ id }) {
     );
   return (
     <article className="paper">
+      <button
+        type="button"
+        className="back-link"
+        onClick={() =>
+          window.history.length > 1
+            ? navigate(-1)
+            : navigate(user ? "/mine" : "/discover")
+        }
+      >
+        <ArrowLeft />
+        Quay lại
+      </button>
+      {/* Thông tin tác giả, cảm xúc, ngày viết và trạng thái */}
       <small>
         {data.userId?.fullName} · {diaryStamp(data)} ·{" "}
         {data.isPublic ? "Công khai" : "Riêng tư"}
+        {edited ? " · Đã chỉnh sửa" : ""}
       </small>
       <h1>{data.title}</h1>
 
       <DiaryCover entry={data} />
 
       <p>{data.content}</p>
+      {/* Các nút thao tác dành riêng cho chủ bài viết */}
       {owner && (
         <footer>
           <button disabled={action.busy} onClick={() => setEditing(true)}>
