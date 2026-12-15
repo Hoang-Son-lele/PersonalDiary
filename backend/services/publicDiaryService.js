@@ -1,4 +1,5 @@
 const Diary = require("../models/diaryModel");
+const { checkDiaryAccess } = require("../utils/diaryAccess");
 
 
 // 1. Lấy danh sách nhật ký công khai
@@ -62,26 +63,7 @@ const getPublicDiaries = async (query) => {
 
 // 2. Xem chi tiết nhật ký
 const getDiaryById = async (diaryId, userId) => {
-    const diary = await Diary.findById(diaryId);
-
-    // Kiểm tra tồn tại
-    if (!diary) {
-        const error = new Error("Diary not found");
-        error.statusCode = 404;
-        throw error;
-    }
-
-    // Kiểm tra chủ sở hữu
-    const isOwner =
-        userId &&
-        diary.userId.toString() === userId.toString();
-
-    // Nếu bài riêng tư và không phải chủ sở hữu
-    if (!diary.isPublic && !isOwner) {
-        const error = new Error("This diary is private");
-        error.statusCode = 403;
-        throw error;
-    }
+    const diary = await checkDiaryAccess(diaryId, userId);
 
     // Lấy thông tin tác giả sau khi kiểm tra quyền
     await diary.populate(

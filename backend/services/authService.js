@@ -1,21 +1,18 @@
 const User = require("../models/userModel");
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const generateToken = require("../utils/generateToken");
+const createError = require("../utils/createError");
 
 // REGISTER
 const register = async (data) => {
     const { username, email, password, fullName, avatar } = data;
     const existingUsername = await User.findOne({ username });
     if (existingUsername) {
-        const error = new Error("Username already exists");
-        error.statusCode = 409;
-        throw error;
+        throw createError("Username already exists", 409);
     }
     const existingEmail = await User.findOne({ email });
     if (existingEmail) {
-        const error = new Error("Email already exists");
-        error.statusCode = 409;
-        throw error;
+        throw createError("Email already exists", 409);
     }
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({
@@ -39,21 +36,14 @@ const login = async (data) => {
     const { email, password } = data;
     const user = await User.findOne({ email }).select("+password");
     if (!user) {
-        const error = new Error("Invalid email or password");
-        error.statusCode = 401;
-        throw error;
+        throw createError("Invalid email or password", 401);
     }
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-        const error = new Error("Invalid email or password");
-        error.statusCode = 401;
-        throw error;
+        throw createError("Invalid email or password", 401);
     }
-    const token = jwt.sign(
-        { id: user._id },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-    );
+    // 3. Tạo JWT Token
+    const token = generateToken(user._id);
     return {
         token,
         user: {
@@ -72,9 +62,7 @@ const getProfile = async (userId) => {
     const user = await User.findById(userId);
 
     if (!user) {
-        const error = new Error("User not found");
-        error.statusCode = 404;
-        throw error;
+        throw createError("User not found", 404);
     }
 
     return user;

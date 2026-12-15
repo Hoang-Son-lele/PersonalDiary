@@ -1,32 +1,6 @@
 const Comment = require("../models/commentModel");
-const Diary = require("../models/diaryModel");
-
-
-// Kiểm tra quyền truy cập nhật ký
-const checkDiaryAccess = async (diaryId, userId) => {
-    const diary = await Diary.findById(diaryId);
-
-    // Kiểm tra bài viết tồn tại
-    if (!diary) {
-        const error = new Error("Diary not found");
-        error.statusCode = 404;
-        throw error;
-    }
-
-    // Kiểm tra chủ sở hữu bài viết
-    const isOwner =
-        userId &&
-        diary.userId.toString() === userId.toString();
-
-    // Bài riêng tư và không phải chủ sở hữu
-    if (!diary.isPublic && !isOwner) {
-        const error = new Error("This diary is private");
-        error.statusCode = 403;
-        throw error;
-    }
-
-    return diary;
-};
+const createError = require("../utils/createError");
+const { checkDiaryAccess } = require("../utils/diaryAccess");
 
 
 // 1. Lấy danh sách bình luận
@@ -73,9 +47,7 @@ const deleteComment = async (commentId, userId) => {
     const comment = await Comment.findById(commentId);
 
     if (!comment) {
-        const error = new Error("Comment not found");
-        error.statusCode = 404;
-        throw error;
+        throw createError("Comment not found", 404);
     }
 
     // Kiểm tra bài viết và quyền truy cập
@@ -94,9 +66,7 @@ const deleteComment = async (commentId, userId) => {
 
     // Không phải chủ bình luận hoặc chủ nhật ký
     if (!isCommentOwner && !isDiaryOwner) {
-        const error = new Error("Permission denied");
-        error.statusCode = 403;
-        throw error;
+        throw createError("Permission denied", 403);
     }
 
     // Xóa bình luận

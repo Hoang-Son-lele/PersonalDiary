@@ -155,12 +155,12 @@ export default function Account({ register }) {
             {busy ? "Đang xử lý…" : register ? "Đăng ký" : "Đăng nhập"}
             <ArrowRight />
           </button>
-          <center>
+          <div className="centered">
             {register ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
             <Link to={register ? "/login" : "/register"}>
               {register ? "Đăng nhập" : "Đăng ký ngay"}
             </Link>
-          </center>
+          </div>
         </form>
       </section>
     </main>

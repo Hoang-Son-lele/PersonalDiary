@@ -18,7 +18,7 @@ import "@fontsource/lora/600.css";
 import "@fontsource/lora/500-italic.css";
 import "./style.css";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
-import { FeedbackProvider } from "./contexts/FeedbackContext";
+import { FeedbackProvider, useFeedback } from "./contexts/FeedbackContext";
 import { DiaryProvider } from "./contexts/DiaryContext";
 import { Brand } from "./components/Brand";
 import Account from "./pages/Account";
@@ -29,6 +29,7 @@ import MoodAnalytics from "./pages/MoodAnalytics/MoodAnalytics";
 
 function Layout() {
   const { user, logout } = useAuth();
+  const { confirm } = useFeedback();
   const { pathname } = useLocation();
   return (
     <>
@@ -46,7 +47,14 @@ function Layout() {
               Viết bài
             </Link>
             <button
-              onClick={logout}
+              onClick={async () => {
+                const ok = await confirm({
+                  title: "Đăng xuất?",
+                  message: "Bạn muốn đăng xuất khỏi tài khoản này?",
+                  confirmLabel: "Đăng xuất",
+                });
+                if (ok) logout();
+              }}
               title={"Đăng xuất · " + user.fullName}
               aria-label="Đăng xuất"
             >
