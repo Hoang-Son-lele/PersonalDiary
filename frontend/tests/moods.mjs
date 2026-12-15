@@ -38,7 +38,7 @@ try {
     });
   });
 
-  await page.goto("http://localhost:5173/#moods");
+  await page.goto("http://localhost:5173/moods");
   await page.locator(".mood-bars").waitFor();
 
   assert.deepEqual(await page.locator(".mood-totals dd").allTextContents(), [

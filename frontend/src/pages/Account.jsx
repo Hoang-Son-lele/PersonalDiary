@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Mail,
   LockKeyhole,
@@ -12,7 +13,7 @@ import {
 import Landscape from "../components/Landscape";
 import { Brand } from "../components/Brand";
 import { useAuth } from "../contexts/AuthContext";
-import { useNotify } from "../contexts/NotifyContext";
+import { useFeedback } from "../contexts/FeedbackContext";
 import { useAction } from "../hooks/useRequest";
 import { auth } from "../services/api";
 function Field({ icon: Icon, label, type = "text", ...props }) {
@@ -43,19 +44,35 @@ function Field({ icon: Icon, label, type = "text", ...props }) {
 }
 export default function Account({ register }) {
   const { signIn } = useAuth();
-  const { toast } = useNotify();
+  const { notify } = useFeedback();
   const { run, error, busy } = useAction();
   function submit(e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
     run(async () => {
       if (register) {
+        const fullName = (data.fullName || "").trim();
+        const username = (data.username || "").trim();
+        if (fullName.length < 2)
+          throw Error("Vui lòng nhập họ và tên (ít nhất 2 ký tự).");
+        if (username.length < 3)
+          throw Error("Vui lòng nhập tên đăng nhập (ít nhất 3 ký tự).");
+      }
+      const email = (data.email || "").trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        throw Error("Vui lòng nhập địa chỉ email hợp lệ.");
+      if (!data.password) throw Error("Vui lòng nhập mật khẩu.");
+      if (register) {
+        if (data.password.length < 8)
+          throw Error("Mật khẩu phải có ít nhất 8 ký tự.");
         if (data.password !== data.confirmPassword)
           throw Error("Mật khẩu xác nhận chưa khớp.");
         await auth.register(data);
+        notify("Tạo tài khoản thành công.");
+        await signIn(data, { silent: true });
+      } else {
+        await signIn(data);
       }
-      await signIn(data);
-      toast(register ? "Tạo tài khoản thành công." : "Đăng nhập thành công.");
     });
   }
   return (
@@ -73,11 +90,11 @@ export default function Account({ register }) {
         </div>
       </aside>
       <section>
-        <a className="explore" href="#discover">
+        <Link className="explore" to="/discover">
           <Compass />
           Khám phá nhật ký
-        </a>
-        <form onSubmit={submit}>
+        </Link>
+        <form onSubmit={submit} noValidate>
           <h2>{register ? "Tạo tài khoản" : "Chào bạn trở lại"}</h2>
           <p>
             {register
@@ -92,6 +109,7 @@ export default function Account({ register }) {
                 icon={UserRound}
                 minLength={2}
                 maxLength={100}
+                placeholder="Enter your full name"
               />
               <Field
                 name="username"
@@ -99,6 +117,7 @@ export default function Account({ register }) {
                 icon={AtSign}
                 minLength={3}
                 maxLength={30}
+                placeholder="Choose a username"
               />
             </>
           )}
@@ -107,7 +126,7 @@ export default function Account({ register }) {
             label="Email"
             icon={Mail}
             type="email"
-            placeholder="ban@example.com"
+            placeholder="you@example.com"
             autoComplete="email"
           />
           <Field
@@ -116,7 +135,9 @@ export default function Account({ register }) {
             icon={LockKeyhole}
             type="password"
             minLength={register ? 8 : 1}
-            placeholder={register ? "Ít nhất 8 ký tự" : "Nhập mật khẩu"}
+            placeholder={
+              register ? "At least 8 characters" : "Enter your password"
+            }
             autoComplete={register ? "new-password" : "current-password"}
           />
           {register && (
@@ -125,6 +146,7 @@ export default function Account({ register }) {
               label="Xác nhận mật khẩu"
               icon={LockKeyhole}
               type="password"
+              placeholder="Re-enter your password"
               autoComplete="new-password"
             />
           )}
@@ -135,9 +157,9 @@ export default function Account({ register }) {
           </button>
           <div className="centered">
             {register ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
-            <a href={register ? "#login" : "#register"}>
+            <Link to={register ? "/login" : "/register"}>
               {register ? "Đăng nhập" : "Đăng ký ngay"}
-            </a>
+            </Link>
           </div>
         </form>
       </section>

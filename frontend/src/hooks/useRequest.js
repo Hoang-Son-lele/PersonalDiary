@@ -10,7 +10,7 @@ export function useRequest(load, dependencies) {
         if (active) set(result);
       })
       .catch((error) => {
-        if (active) set({ error: error.message });
+        if (active) set({ error: error.message, status: error.status });
       });
     return () => {
       active = false;
