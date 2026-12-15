@@ -1,5 +1,8 @@
+const { MOODS } = require("../constants/moodConstants");
+
+// Kiểm tra tham số truy vấn cho API lấy danh sách công khai (search, page, limit, mood)
 const validatePublicDiaryQuery = (req, res, next) => {
-    const { search, page, limit } = req.query;
+    const { search, page, limit, mood } = req.query;
 
     const errors = {};
 
@@ -33,6 +36,11 @@ const validatePublicDiaryQuery = (req, res, next) => {
         ) {
             errors.limit = "Limit must be an integer between 1 and 100";
         }
+    }
+
+    // Validate mood
+    if (mood !== undefined && mood !== "" && !MOODS.includes(mood)) {
+        errors.mood = "Invalid mood";
     }
 
     if (Object.keys(errors).length > 0) {

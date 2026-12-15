@@ -21,7 +21,7 @@ const { getDiaryCover } = require("../controllers/diaryCoverController");
 const router = express.Router();
 
 
-// GET PUBLIC DIARIES
+// Lấy danh sách nhật ký công khai (hỗ trợ ?search=, ?mood=, ?page=, ?limit=)
 router.get(
     "/public",
     validatePublicDiaryQuery,
@@ -29,10 +29,11 @@ router.get(
 );
 
 
+// Lấy ảnh bìa bài viết (kiểm tra quyền xem với bài riêng tư)
 router.get("/:id/cover", optionalAuthMiddleware, validateDiaryId, getDiaryCover);
 
 
-// GET DIARY DETAIL
+// Lấy chi tiết 1 bài viết (chặn 403 nếu là bài riêng tư của người khác)
 router.get(
     "/:id",
     optionalAuthMiddleware,

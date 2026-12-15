@@ -270,8 +270,19 @@ nav {
   margin: 8px 0 0;
 }
 .tools {
-  margin: 28px 0;
+  margin: 28px 0 12px;
   justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tool-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.results-count {
+  margin: 0 0 18px;
+  font-size: 14px;
 }
 .tools form {
   max-width: 440px;
@@ -460,6 +471,18 @@ textarea {
 }
 .empty-state p {
   margin: 0;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.comment-empty {
+  color: #66736c;
+  font-size: 14px;
+  margin-top: 14px;
 }
 @media (max-aspect-ratio: 1/1) or (max-width: 800px) {
   .account {

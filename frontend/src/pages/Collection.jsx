@@ -1,19 +1,23 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import DiaryCover from "../components/DiaryCover/DiaryCover";
-import { diaryStamp } from "../moods";
+import { diaryStamp, MOODS } from "../moods";
 import { Search, Globe, Lock, BookOpen } from "lucide-react";
 import { useDiary } from "../contexts/DiaryContext";
+// Định dạng ngày hiển thị theo tiếng Việt
 export const date = (value) =>
   new Date(value).toLocaleDateString("vi-VN", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+
+// Trang tổng quan danh sách nhật ký (dùng chung cho "Nhật ký của tôi" và "Khám phá")
 export default function Collection() {
   const keywordRef = useRef(null);
   const {
     entries,
+    totalCount,
     personal,
     page,
     setPage,
@@ -22,14 +26,17 @@ export default function Collection() {
     find,
     filter,
     setFilter,
+    mood,
+    setMood,
     error,
     reload,
   } = useDiary();
-  const hasFilter = Boolean(search || (personal && filter));
+  const hasFilter = Boolean(search || mood || (personal && filter));
   function clearFilters() {
     if (keywordRef.current) keywordRef.current.value = "";
     find("");
     setFilter("");
+    setMood("");
   }
   return (
     <>
@@ -41,6 +48,7 @@ export default function Collection() {
             : "Những trang nhật ký được mọi người chia sẻ."}
         </p>
       </div>
+      {/* Thanh tìm kiếm và bộ lọc */}
       <div className="tools">
         <form
           className="input"
@@ -55,7 +63,11 @@ export default function Collection() {
             name="keyword"
             maxLength={150}
             aria-label="Tìm nhật ký"
-            placeholder="Tìm trong nhật ký…"
+            placeholder={
+              personal
+                ? "Tìm trong nhật ký…"
+                : "Tìm tiêu đề, nội dung hoặc tác giả…"
+            }
             onChange={(e) => {
               if (!e.target.value) find("");
             }}
@@ -64,18 +76,38 @@ export default function Collection() {
             <Search />
           </button>
         </form>
-        {personal && (
+        <div className="tool-filters">
           <select
-            aria-label="Lọc bài"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            aria-label="Lọc cảm xúc"
+            value={mood}
+            onChange={(e) => setMood(e.target.value)}
           >
-            <option value="">Tất cả</option>
-            <option value="false">Riêng tư</option>
-            <option value="true">Công khai</option>
+            <option value="">Tất cả cảm xúc</option>
+            {MOODS.map(({ value, label, emoji }) => (
+              <option key={value} value={value}>
+                {emoji} {label}
+              </option>
+            ))}
           </select>
-        )}
+          {personal && (
+            <select
+              aria-label="Lọc bài"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="">Tất cả</option>
+              <option value="false">Riêng tư</option>
+              <option value="true">Công khai</option>
+            </select>
+          )}
+        </div>
       </div>
+      {!error && entries && (
+        <p className="results-count">
+          {hasFilter ? `Tìm thấy ${totalCount} nhật ký` : `${totalCount} nhật ký`}
+        </p>
+      )}
+      {/* Danh sách bài viết hoặc trạng thái lỗi / trống */}
       {error ? (
         <p role="alert">
           {error} <button onClick={reload}>Thử lại</button>
@@ -119,6 +151,7 @@ export default function Collection() {
           ))}
         </div>
       )}
+      {/* Thanh phân trang (chỉ hiện khi có nhiều hơn 1 trang) */}
       {pagination?.totalPages > 1 && (
         <footer>
           <button disabled={page === 1} onClick={() => setPage(page - 1)}>
