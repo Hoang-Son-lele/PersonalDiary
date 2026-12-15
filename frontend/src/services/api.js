@@ -53,12 +53,14 @@ async function request(path, method = "GET", body) {
       token === sessionStorage.getItem("token")
     )
       window.dispatchEvent(new Event("expired"));
-    throw new Error(
+    const error = new Error(
       messages[result.message] ||
         Object.values(result.errors || {}).join(" ") ||
         result.message ||
         "Có lỗi xảy ra.",
     );
+    error.status = response.status;
+    throw error;
   }
   return result;
 }

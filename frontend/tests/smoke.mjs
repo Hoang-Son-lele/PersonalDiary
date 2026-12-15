@@ -37,7 +37,7 @@ try {
   await page.fill("#email", "test@example.com");
   await page.fill("#password", "password");
   await page.click(".primary");
-  await page.click('a[href="#new"]');
+  await page.click('a[href="/new"]');
   await page.locator('.moods label:has([value="sad"])').click();
   await page.fill("[name=diaryDate]", "2026-12-15");
   await page.fill("[name=title]", "Ngày mới");

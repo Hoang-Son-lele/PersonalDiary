@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { Link } from "react-router-dom";
 import DiaryCover from "../components/DiaryCover/DiaryCover";
 import { diaryStamp } from "../moods";
 import { Search, Globe, Lock, BookOpen } from "lucide-react";
@@ -9,18 +11,26 @@ export const date = (value) =>
     year: "numeric",
   });
 export default function Collection() {
+  const keywordRef = useRef(null);
   const {
     entries,
     personal,
     page,
     setPage,
     pagination,
+    search,
     find,
     filter,
     setFilter,
     error,
     reload,
   } = useDiary();
+  const hasFilter = Boolean(search || (personal && filter));
+  function clearFilters() {
+    if (keywordRef.current) keywordRef.current.value = "";
+    find("");
+    setFilter("");
+  }
   return (
     <>
       <div className="banner">
@@ -40,6 +50,7 @@ export default function Collection() {
           }}
         >
           <input
+            ref={keywordRef}
             type="search"
             name="keyword"
             maxLength={150}
@@ -72,15 +83,25 @@ export default function Collection() {
       ) : !entries ? (
         <p>Đang tải…</p>
       ) : !entries.length ? (
-        <center>
+        <div className="empty-state">
           <BookOpen />
-          <p>Chưa có nhật ký nào ở đây.</p>
-          {personal && <a href="#new">Viết nhật ký</a>}
-        </center>
+          <p>
+            {hasFilter
+              ? "Không tìm thấy nhật ký phù hợp."
+              : "Chưa có nhật ký nào ở đây."}
+          </p>
+          {hasFilter ? (
+            <button type="button" onClick={clearFilters}>
+              Xóa bộ lọc
+            </button>
+          ) : (
+            personal && <Link to="/new">Viết nhật ký</Link>
+          )}
+        </div>
       ) : (
         <div className="grid">
           {entries.map((item) => (
-            <a key={item._id} href={"#read/" + item._id}>
+            <Link key={item._id} to={"/read/" + item._id}>
               <DiaryCover entry={item} small />
 
               <small>{diaryStamp(item)}</small>
@@ -94,7 +115,7 @@ export default function Collection() {
                     : "Riêng tư"
                   : item.userId?.fullName}
               </small>
-            </a>
+            </Link>
           ))}
         </div>
       )}

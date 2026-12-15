@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useRequest } from "../../hooks/useRequest";
@@ -53,7 +54,7 @@ function MonthlyReport({ month }) {
     return (
       <div className="mood-empty">
         <p>Tháng này chưa có nhật ký ghi lại cảm xúc.</p>
-        <a href="#new">Viết nhật ký</a>
+        <Link to="/new">Viết nhật ký</Link>
       </div>
     );
   }

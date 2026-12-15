@@ -1,11 +1,15 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import CoverPicker from "../components/DiaryCover/CoverPicker";
+import { useFeedback } from "../contexts/FeedbackContext";
 import { MOODS } from "../moods";
 import { diaries } from "../services/api";
 import { useAction } from "../hooks/useRequest";
 
 export default function Editor({ entry, onCancel }) {
+  const navigate = useNavigate();
+  const { notify } = useFeedback();
   const { run, busy, error } = useAction();
 
   // undefined giữ ảnh hiện tại, null gỡ ảnh, File thay ảnh.
@@ -24,24 +28,28 @@ export default function Editor({ entry, onCancel }) {
     };
 
     run(async () => {
-      if (!data.title || !data.content)
-        throw Error("Hãy nhập tiêu đề và nội dung.");
+      if (!data.mood) throw Error("Vui lòng chọn tâm trạng hôm nay.");
+      if (!data.diaryDate) throw Error("Vui lòng chọn ngày viết nhật ký.");
+      if (!data.title) throw Error("Vui lòng nhập tiêu đề nhật ký.");
+      if (!data.content) throw Error("Vui lòng nhập nội dung nhật ký.");
 
       if (entry) {
         await diaries.edit(entry._id, data);
+        notify("Đã lưu thay đổi.");
         onCancel();
       } else {
         const result = await diaries.create({
           ...data,
           isPublic: isPublic.checked,
         });
-        location.hash = "read/" + result.data._id;
+        notify("Đã lưu nhật ký mới.");
+        navigate("/read/" + result.data._id);
       }
     });
   }
 
   return (
-    <form className="paper editor" onSubmit={submit}>
+    <form className="paper editor" onSubmit={submit} noValidate>
       <h1>{entry ? "Chỉnh sửa" : "Viết nhật ký"}</h1>
 
       <fieldset className="moods">
@@ -110,7 +118,7 @@ export default function Editor({ entry, onCancel }) {
         <button
           type="button"
           disabled={busy}
-          onClick={() => (entry ? onCancel() : (location.hash = "mine"))}
+          onClick={() => (entry ? onCancel() : navigate("/mine"))}
         >
           Hủy
         </button>

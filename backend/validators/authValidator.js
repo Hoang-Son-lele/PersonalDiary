@@ -9,21 +9,16 @@ const validateRegister = (req, res, next) => {
     } = req.body || {};
 
     const errors = {};
-
-    // Validate username
     if (typeof username !== "string" || !username.trim()) {
         errors.username = "Username is required";
     } else if (username.trim().length < 3 || username.trim().length > 30) {
         errors.username = "Username must be between 3 and 30 characters";
     }
-
-    // Validate email
     if (typeof email !== "string" || !email.trim()) {
         errors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
         errors.email = "Email is invalid";
     }
-
     // Validate password
     if (typeof password !== "string" || !password.trim()) {
         errors.password = "Password is required";

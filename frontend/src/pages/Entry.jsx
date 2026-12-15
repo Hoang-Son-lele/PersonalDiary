@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { AlertCircle, Lock } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+import { useFeedback } from "../contexts/FeedbackContext";
 import { useAction, useRequest } from "../hooks/useRequest";
 import { diaryStamp } from "../moods";
 import { comments, diaries } from "../services/api";
@@ -8,14 +11,18 @@ import Editor from "./Editor";
 import { date } from "./Collection";
 function Comments({ id, owner }) {
   const { user } = useAuth();
+  const { notify, confirm } = useFeedback();
   const { data, error, reload } = useRequest(() => comments.list(id), [id]);
   const action = useAction();
   function submit(e) {
     e.preventDefault();
     const input = e.target.elements.content;
+    const text = input.value.trim();
     action.run(async () => {
-      await comments.add(id, input.value.trim());
+      if (!text) throw Error("Vui lòng nhập nội dung bình luận.");
+      await comments.add(id, text);
       input.value = "";
+      notify("Đã gửi bình luận.");
       reload();
     });
   }
@@ -23,7 +30,7 @@ function Comments({ id, owner }) {
     <section>
       <h2>Bình luận</h2>
       {user ? (
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           <textarea
             name="content"
             required
@@ -37,7 +44,7 @@ function Comments({ id, owner }) {
           </button>
         </form>
       ) : (
-        <a href="#login">Đăng nhập để bình luận</a>
+        <Link to="/login">Đăng nhập để bình luận</Link>
       )}
       <small role="alert">{error || action.error}</small>
       {data?.map((c) => (
@@ -46,14 +53,22 @@ function Comments({ id, owner }) {
           <p>{c.content}</p>
           {user && (owner || user._id === c.userId?._id) && (
             <button
+              className="danger"
               disabled={action.busy}
-              onClick={() =>
-                confirm("Xóa bình luận này?") &&
+              onClick={async () => {
+                const ok = await confirm({
+                  title: "Xóa bình luận?",
+                  message: "Bình luận này sẽ bị xóa vĩnh viễn.",
+                  confirmLabel: "Xóa bình luận",
+                  danger: true,
+                });
+                if (!ok) return;
                 action.run(async () => {
                   await comments.remove(c._id);
+                  notify("Đã xóa bình luận.");
                   reload();
-                })
-              }
+                });
+              }}
             >
               Xóa bình luận
             </button>
@@ -64,17 +79,49 @@ function Comments({ id, owner }) {
   );
 }
 export default function Entry({ id }) {
+  const navigate = useNavigate();
   const { user } = useAuth();
-  const { data, error, reload } = useRequest(() => diaries.read(id), [id]);
+  const { notify, confirm } = useFeedback();
+  const { data, error, status, reload } = useRequest(
+    () => diaries.read(id),
+    [id],
+  );
   const [editing, setEditing] = useState(false);
   const action = useAction();
-  if (!data)
+  if (!data) {
+    if (!error) return <p role="status">Đang tải…</p>;
     return (
-      <p>
-        {error || "Đang tải…"}{" "}
-        {error && <button onClick={reload}>Thử lại</button>}
-      </p>
+      <div className="state-card" role="alert">
+        {status === 403 ? <Lock /> : <AlertCircle />}
+        <p>{error}</p>
+        <div className="state-actions">
+          {status === 403 ? (
+            <>
+              {!user && (
+                <Link className="primary" to="/login">
+                  Đăng nhập
+                </Link>
+              )}
+              <Link
+                className={user ? "primary" : undefined}
+                to={user ? "/mine" : "/discover"}
+              >
+                {user ? "Về nhật ký của tôi" : "Về trang Khám phá"}
+              </Link>
+            </>
+          ) : status === 404 ? (
+            <Link className="primary" to={user ? "/mine" : "/discover"}>
+              {user ? "Về nhật ký của tôi" : "Về trang Khám phá"}
+            </Link>
+          ) : (
+            <button className="primary" onClick={reload}>
+              Thử lại
+            </button>
+          )}
+        </div>
+      </div>
     );
+  }
   const owner = user && user._id === data.userId?._id;
   if (editing)
     return (
@@ -104,29 +151,47 @@ export default function Entry({ id }) {
           </button>
           <button
             disabled={action.busy}
-            onClick={() =>
-              confirm(
-                data.isPublic
+            onClick={async () => {
+              const ok = await confirm({
+                title: data.isPublic
                   ? "Chuyển bài về riêng tư?"
+                  : "Công khai bài viết?",
+                message: data.isPublic
+                  ? "Chỉ mình bạn có thể xem bài viết này."
                   : "Cho phép mọi người xem bài viết và ảnh đính kèm?",
-              ) &&
+                confirmLabel: data.isPublic ? "Đặt riêng tư" : "Công khai",
+              });
+              if (!ok) return;
               action.run(async () => {
                 await diaries.visibility(id, !data.isPublic);
+                notify(
+                  data.isPublic
+                    ? "Đã chuyển bài về riêng tư."
+                    : "Đã công khai bài viết.",
+                );
                 reload();
-              })
-            }
+              });
+            }}
           >
             {data.isPublic ? "Đặt riêng tư" : "Công khai"}
           </button>
           <button
+            className="danger"
             disabled={action.busy}
-            onClick={() =>
-              confirm("Xóa vĩnh viễn bài và bình luận?") &&
+            onClick={async () => {
+              const ok = await confirm({
+                title: "Xóa bài viết?",
+                message: "Bài viết và toàn bộ bình luận sẽ bị xóa vĩnh viễn.",
+                confirmLabel: "Xóa bài",
+                danger: true,
+              });
+              if (!ok) return;
               action.run(async () => {
                 await diaries.remove(id);
-                location.hash = "mine";
-              })
-            }
+                notify("Đã xóa bài viết.");
+                navigate("/mine");
+              });
+            }}
           >
             Xóa bài
           </button>
