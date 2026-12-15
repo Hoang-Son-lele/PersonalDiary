@@ -5,29 +5,19 @@ const jwt = require("jsonwebtoken");
 // REGISTER
 const register = async (data) => {
     const { username, email, password, fullName, avatar } = data;
-
-    // 1. Kiểm tra username đã tồn tại
     const existingUsername = await User.findOne({ username });
-
     if (existingUsername) {
         const error = new Error("Username already exists");
         error.statusCode = 409;
         throw error;
     }
-
-    // 2. Kiểm tra email đã tồn tại
     const existingEmail = await User.findOne({ email });
-
     if (existingEmail) {
         const error = new Error("Email already exists");
         error.statusCode = 409;
         throw error;
     }
-
-    // 3. Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    // 4. Tạo tài khoản
     const user = await User.create({
         username,
         email,
@@ -35,8 +25,6 @@ const register = async (data) => {
         fullName,
         avatar
     });
-
-    // 5. Trả về thông tin người dùng
     return {
         _id: user._id,
         username: user.username,
@@ -47,37 +35,25 @@ const register = async (data) => {
     };
 };
 
-
-// LOGIN
 const login = async (data) => {
     const { email, password } = data;
-
-    // 1. Tìm người dùng theo email
     const user = await User.findOne({ email }).select("+password");
-
     if (!user) {
         const error = new Error("Invalid email or password");
         error.statusCode = 401;
         throw error;
     }
-
-    // 2. Kiểm tra password
     const isMatch = await bcrypt.compare(password, user.password);
-
     if (!isMatch) {
         const error = new Error("Invalid email or password");
         error.statusCode = 401;
         throw error;
     }
-
-    // 3. Tạo JWT Token
     const token = jwt.sign(
         { id: user._id },
         process.env.JWT_SECRET,
         { expiresIn: "1d" }
     );
-
-    // 4. Trả về kết quả
     return {
         token,
         user: {
