@@ -72,11 +72,11 @@ export default function Collection() {
       ) : !entries ? (
         <p>Đang tải…</p>
       ) : !entries.length ? (
-        <center>
+        <div className="centered">
           <BookOpen />
           <p>Chưa có nhật ký nào ở đây.</p>
           {personal && <a href="#new">Viết nhật ký</a>}
-        </center>
+        </div>
       ) : (
         <div className="grid">
           {entries.map((item) => (

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import { useNotify } from "../contexts/NotifyContext";
 import { useAction, useRequest } from "../hooks/useRequest";
 import { diaryStamp } from "../moods";
 import { comments, diaries } from "../services/api";
@@ -8,6 +9,7 @@ import Editor from "./Editor";
 import { date } from "./Collection";
 function Comments({ id, owner }) {
   const { user } = useAuth();
+  const { confirm, toast } = useNotify();
   const { data, error, reload } = useRequest(() => comments.list(id), [id]);
   const action = useAction();
   function submit(e) {
@@ -16,6 +18,7 @@ function Comments({ id, owner }) {
     action.run(async () => {
       await comments.add(id, input.value.trim());
       input.value = "";
+      toast("Đã đăng bình luận.");
       reload();
     });
   }
@@ -47,13 +50,22 @@ function Comments({ id, owner }) {
           {user && (owner || user._id === c.userId?._id) && (
             <button
               disabled={action.busy}
-              onClick={() =>
-                confirm("Xóa bình luận này?") &&
-                action.run(async () => {
-                  await comments.remove(c._id);
-                  reload();
-                })
-              }
+              onClick={async () => {
+                if (
+                  await confirm({
+                    title: "Xóa bình luận",
+                    message: "Bạn có chắc muốn xóa bình luận này không?",
+                    confirmText: "Xóa bình luận",
+                    danger: true,
+                  })
+                ) {
+                  action.run(async () => {
+                    await comments.remove(c._id);
+                    toast("Đã xóa bình luận.");
+                    reload();
+                  });
+                }
+              }}
             >
               Xóa bình luận
             </button>
@@ -65,6 +77,7 @@ function Comments({ id, owner }) {
 }
 export default function Entry({ id }) {
   const { user } = useAuth();
+  const { confirm, toast } = useNotify();
   const { data, error, reload } = useRequest(() => diaries.read(id), [id]);
   const [editing, setEditing] = useState(false);
   const action = useAction();
@@ -104,29 +117,51 @@ export default function Entry({ id }) {
           </button>
           <button
             disabled={action.busy}
-            onClick={() =>
-              confirm(
-                data.isPublic
-                  ? "Chuyển bài về riêng tư?"
-                  : "Cho phép mọi người xem bài viết và ảnh đính kèm?",
-              ) &&
-              action.run(async () => {
-                await diaries.visibility(id, !data.isPublic);
-                reload();
-              })
-            }
+            onClick={async () => {
+              const nextPublic = !data.isPublic;
+              if (
+                await confirm({
+                  title: nextPublic
+                    ? "Công khai bài viết"
+                    : "Đặt bài viết về riêng tư",
+                  message: nextPublic
+                    ? "Cho phép mọi người xem bài viết và ảnh đính kèm?"
+                    : "Chuyển bài về riêng tư? Người khác sẽ không thể xem bài này nữa.",
+                  confirmText: nextPublic ? "Công khai" : "Đặt riêng tư",
+                })
+              ) {
+                action.run(async () => {
+                  await diaries.visibility(id, nextPublic);
+                  toast(
+                    nextPublic
+                      ? "Đã công khai bài viết."
+                      : "Đã chuyển bài viết về riêng tư.",
+                  );
+                  reload();
+                });
+              }
+            }}
           >
             {data.isPublic ? "Đặt riêng tư" : "Công khai"}
           </button>
           <button
             disabled={action.busy}
-            onClick={() =>
-              confirm("Xóa vĩnh viễn bài và bình luận?") &&
-              action.run(async () => {
-                await diaries.remove(id);
-                location.hash = "mine";
-              })
-            }
+            onClick={async () => {
+              if (
+                await confirm({
+                  title: "Xóa bài viết",
+                  message: "Xóa vĩnh viễn bài viết này và toàn bộ bình luận?",
+                  confirmText: "Xóa bài",
+                  danger: true,
+                })
+              ) {
+                action.run(async () => {
+                  await diaries.remove(id);
+                  toast("Đã xóa bài viết.");
+                  location.hash = "mine";
+                });
+              }
+            }}
           >
             Xóa bài
           </button>

@@ -12,6 +12,7 @@ import {
 import Landscape from "../components/Landscape";
 import { Brand } from "../components/Brand";
 import { useAuth } from "../contexts/AuthContext";
+import { useNotify } from "../contexts/NotifyContext";
 import { useAction } from "../hooks/useRequest";
 import { auth } from "../services/api";
 function Field({ icon: Icon, label, type = "text", ...props }) {
@@ -42,6 +43,7 @@ function Field({ icon: Icon, label, type = "text", ...props }) {
 }
 export default function Account({ register }) {
   const { signIn } = useAuth();
+  const { toast } = useNotify();
   const { run, error, busy } = useAction();
   function submit(e) {
     e.preventDefault();
@@ -53,6 +55,7 @@ export default function Account({ register }) {
         await auth.register(data);
       }
       await signIn(data);
+      toast(register ? "Tạo tài khoản thành công." : "Đăng nhập thành công.");
     });
   }
   return (
@@ -130,12 +133,12 @@ export default function Account({ register }) {
             {busy ? "Đang xử lý…" : register ? "Đăng ký" : "Đăng nhập"}
             <ArrowRight />
           </button>
-          <center>
+          <div className="centered">
             {register ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
             <a href={register ? "#login" : "#register"}>
               {register ? "Đăng nhập" : "Đăng ký ngay"}
             </a>
-          </center>
+          </div>
         </form>
       </section>
     </main>

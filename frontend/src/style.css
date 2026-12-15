@@ -60,7 +60,7 @@ h2 {
 }
 p,
 small,
-center {
+.centered {
   color: #66736c;
 }
 a,
@@ -233,11 +233,12 @@ textarea:focus,
   margin-top: 8px;
   padding: 16px;
 }
-center {
+.centered {
   margin-top: 10px;
   font-size: 14px;
+  text-align: center;
 }
-center a {
+.centered a {
   border-bottom: 1px solid;
 }
 [role="alert"] {

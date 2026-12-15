@@ -1,0 +1,162 @@
+.toast-stack {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #fffef9;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(25, 63, 53, 0.12);
+  font-size: 14px;
+  line-height: 1.45;
+  color: #193f35;
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast-success {
+  border-left-color: var(--green);
+}
+
+.toast-success svg:first-child {
+  color: var(--green);
+}
+
+.toast-error {
+  border-left-color: #ad422b;
+}
+
+.toast-error svg:first-child {
+  color: #ad422b;
+}
+
+.toast-info {
+  border-left-color: #4d7868;
+}
+
+.toast-info svg:first-child {
+  color: #4d7868;
+}
+
+.toast span {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-close {
+  color: #66736c;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.toast-close:hover {
+  background: #eff3ec;
+  color: #193f35;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(25, 63, 53, 0.35);
+  backdrop-filter: blur(3px);
+  animation: modal-fade 0.15s ease-out;
+}
+
+.modal-card {
+  width: min(100%, 420px);
+  background: #fffef9;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 20px 44px rgba(25, 63, 53, 0.18);
+}
+
+.modal-card h2 {
+  font-size: 1.35rem;
+  margin: 0 0 10px;
+}
+
+.modal-card p {
+  margin: 0;
+  color: #334a42;
+  line-height: 1.6;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.modal-cancel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 18px;
+  color: #334a42;
+  background: #fff;
+}
+
+.modal-cancel:hover {
+  border-color: #8a928d;
+  color: #193f35;
+}
+
+.danger {
+  background: #ad422b;
+  color: white;
+  border-radius: 12px;
+  padding: 12px 20px;
+  justify-content: center;
+}
+
+.danger:hover {
+  background: #8e321f;
+  color: white;
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .toast-stack {
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}

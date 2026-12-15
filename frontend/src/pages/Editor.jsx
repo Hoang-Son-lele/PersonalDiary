@@ -3,9 +3,11 @@ import { useState } from "react";
 import CoverPicker from "../components/DiaryCover/CoverPicker";
 import { MOODS } from "../moods";
 import { diaries } from "../services/api";
+import { useNotify } from "../contexts/NotifyContext";
 import { useAction } from "../hooks/useRequest";
 
 export default function Editor({ entry, onCancel }) {
+  const { toast } = useNotify();
   const { run, busy, error } = useAction();
 
   // undefined giữ ảnh hiện tại, null gỡ ảnh, File thay ảnh.
@@ -29,12 +31,14 @@ export default function Editor({ entry, onCancel }) {
 
       if (entry) {
         await diaries.edit(entry._id, data);
+        toast("Đã cập nhật nhật ký.");
         onCancel();
       } else {
         const result = await diaries.create({
           ...data,
           isPublic: isPublic.checked,
         });
+        toast("Đã lưu nhật ký mới.");
         location.hash = "read/" + result.data._id;
       }
     });

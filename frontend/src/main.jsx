@@ -8,6 +8,7 @@ import "@fontsource/lora/500-italic.css";
 import "./style.css";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { DiaryProvider } from "./contexts/DiaryContext";
+import { NotifyProvider, useNotify } from "./contexts/NotifyContext";
 import { Brand } from "./components/Brand";
 import Account from "./pages/Account";
 import Collection from "./pages/Collection";
@@ -26,6 +27,7 @@ function App() {
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
   const { user, logout } = useAuth();
+  const { confirm, toast } = useNotify();
   const [page, id] = hash.slice(1).split("/");
   const read = page === "read" && /^[a-f0-9]{24}$/i.test(id);
   if (!user && !read && page !== "discover")
@@ -53,7 +55,18 @@ function App() {
               Viết bài
             </a>
             <button
-              onClick={logout}
+              onClick={async () => {
+                if (
+                  await confirm({
+                    title: "Đăng xuất",
+                    message: "Bạn muốn đăng xuất khỏi tài khoản này?",
+                    confirmText: "Đăng xuất",
+                  })
+                ) {
+                  logout();
+                  toast("Đã đăng xuất.", "info");
+                }
+              }}
               title={"Đăng xuất · " + user.fullName}
               aria-label="Đăng xuất"
             >
@@ -82,6 +95,8 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <AuthProvider>
-    <App />
+    <NotifyProvider>
+      <App />
+    </NotifyProvider>
   </AuthProvider>,
 );
