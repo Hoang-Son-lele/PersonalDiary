@@ -24,8 +24,6 @@ const validateRegister = (req, res, next) => {
         errors.password = "Password is required";
     } else if (password.length < 8) {
         errors.password = "Password must be at least 8 characters";
-    } else if (Buffer.byteLength(password, "utf8") > 72) {
-        errors.password = "Password must not exceed 72 bytes";
     }
 
     // Validate confirmPassword
@@ -80,8 +78,6 @@ const validateLogin = (req, res, next) => {
     // Validate password
     if (typeof password !== "string" || !password.trim()) {
         errors.password = "Password is required";
-    } else if (Buffer.byteLength(password, "utf8") > 72) {
-        errors.password = "Password must not exceed 72 bytes";
     }
 
     // Return all validation errors

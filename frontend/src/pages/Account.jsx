@@ -16,24 +16,31 @@ import { useAuth } from "../contexts/AuthContext";
 import { useFeedback } from "../contexts/FeedbackContext";
 import { useAction } from "../hooks/useRequest";
 import { auth } from "../services/api";
-function Field({ icon: Icon, label, type = "text", ...props }) {
-  const [show, toggle] = useState(false);
+function Field(props) {
+  const Icon = props.icon;
+  const type = props.type || "text";
+  const [show, setShow] = useState(false);
+
   return (
     <div>
-      <label htmlFor={props.name}>{label}</label>
+      <label htmlFor={props.name}>{props.label}</label>
       <div className="input">
         <Icon />
         <input
           required
           id={props.name}
+          name={props.name}
           type={show ? "text" : type}
-          {...props}
+          placeholder={props.placeholder}
+          autoComplete={props.autoComplete}
+          minLength={props.minLength}
+          maxLength={props.maxLength}
         />
         {type === "password" && (
           <button
             type="button"
             aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-            onClick={() => toggle(!show)}
+            onClick={() => setShow(!show)}
           >
             {show ? <EyeOff /> : <Eye />}
           </button>
@@ -42,13 +49,17 @@ function Field({ icon: Icon, label, type = "text", ...props }) {
     </div>
   );
 }
-export default function Account({ register }) {
+export default function Account(props) {
+  const register = props.register;
   const { signIn } = useAuth();
   const { notify } = useFeedback();
   const { run, error, busy } = useAction();
+
   function submit(e) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+    const formData = new FormData(e.currentTarget);
+    const data = Object.fromEntries(formData);
+
     run(async () => {
       if (register) {
         const fullName = (data.fullName || "").trim();

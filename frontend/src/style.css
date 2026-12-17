@@ -472,6 +472,15 @@ textarea {
 .empty-state p {
   margin: 0;
 }
+.centered {
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: center;
+  color: #66736c;
+}
+.centered a {
+  border-bottom: 1px solid;
+}
 .back-link {
   display: inline-flex;
   align-items: center;
